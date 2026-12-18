@@ -118,12 +118,12 @@ month filter and filter afterward unless a test run shows `f_TPR` works.
 
 ### Indeed: `kaix/indeed-scraper`
 ```json
-{"keyword": "title:(\"<term 1>\" or \"<term 2>\" or \"<term 3>\" or \"<term 4>\") -software -tester -automation",
+{"keyword": "title:(\"<term 1>\" or \"<term 2>\" or \"<term 3>\" or \"<term 4>\") -software -tester",
  "country": "PH", "remote": "remote", "jobType": "fulltime", "fromDays": "14",
  "sort": "date", "searchMode": "detailed", "maxItems": 60}
 ```
-- `title:( ... or ... )` with `-exclusions` keeps unrelated roles out. The exclusions above remove
-  software QA roles, which share the words "quality assurance"; adjust them per profile.
+- `title:( ... or ... )` with `-exclusions` keeps unrelated roles out before they're billed. Make
+  one `-word` for each word in the profile's "Skip titles containing" (above: software, tester).
 - `jobKeys` lookup mode returns an `expired` field for given job keys (the `jk=` value in a job
   link) at the per-result price. Use it to check whether old Indeed leads are still open.
 
@@ -138,3 +138,27 @@ month filter and filter afterward unless a test run shows `f_TPR` works.
 
 Scraping job boards may break their terms of service. The person who set up this skill accepted
 that risk for these boards; tell anyone setting up a new profile the same thing once. Never automate applying, messaging, or anything else that acts as the job seeker.
+
+## Screening
+
+After the runs, screen every board's results in one call (SKILL.md step 4.5):
+
+```
+python <skill>/scripts/screen_leads.py \
+  --results himalayas=<results link> --results linkedin=<results link> ... \
+  --tracker-links <file: the Leads tab's Job Link column, one per line> \
+  --today <YYYY-MM-DD> --window <14 or 30> --min-pay <amount> --currency <minimum's currency> \
+  --rate USD=<Exchange rate> --country <Country to search> --hybrid-ok "<Hybrid OK in>" \
+  --skip-titles "<Skip titles containing>" --dont-claim "<Don't claim list>" --out <temporary file>
+```
+
+- The results link is the run's `output` link from `call-actor` or `get-actor-run` (signed; no
+  token needed). Without network access from the shell, save each run's items to a file
+  (`get-dataset-items`) and pass the file instead.
+- It drops: duplicates, postings over 30 days old, pay whose top is below the minimum (converted
+  with the rate; Himalayas pay is never trusted, its period field is wrong), postings stated as
+  onsite, hybrid outside "Hybrid OK in", titles with a skipped word, and postings that never say
+  remote or work from home while naming an office place beyond the country.
+- It keeps anything in doubt, and marks: older than the window, date unknown, work setup unclear,
+  and "Names <tool>" for each "Don't claim" tool in the description.
+- It prints one summary line (the counts go in the chat report); the `read` list is in `--out`.

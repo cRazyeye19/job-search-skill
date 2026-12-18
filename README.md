@@ -118,6 +118,9 @@ Each profile's `profile.md` holds its settings. New profiles start with these de
 | Search window | 14 days | Postings older than this are skipped (30 days after a gap between searches) |
 | Older strong matches | Up to 30 days | Logged with a warning, never recommended for the shortlist |
 | Stale lead | 30 days | Leads still marked New after this are flagged as probably closed |
+| Hybrid OK in | none | Places where a hybrid job is acceptable; set from the work-setup answer |
+| Skip titles containing | none | Words that drop a job by its title (whole words), also excluded from the Indeed search |
+| Exchange rate | today's rate | Converts foreign pay to the minimum pay's currency for screening |
 | Auto-shortlist per run | 3 | How many of the strongest fresh leads each run shortlists and writes documents for |
 | Budget | $5 a month, $1 maximum per search, $1 reserve | Apify spending limits |
 | Searches | Weekly | How often you plan to run it; the skill runs only when you ask |
@@ -158,6 +161,7 @@ you need to; the tracker and documents are safe in Google Drive either way.
 |---|---|
 | [`SKILL.md`](SKILL.md) | The procedure the agent follows |
 | [`scripts/make_resumes.py`](scripts/make_resumes.py) | Renders `resume.json` and `variants.json` into HTML for Google Docs import |
+| [`scripts/screen_leads.py`](scripts/screen_leads.py) | Screens the boards' results by rule, so the agent reads in full only those that could pass |
 | [`scripts/check_variant.py`](scripts/check_variant.py) | Checks each tailored resume against the original before any document is made |
 | [`scripts/docs_fixup.py`](scripts/docs_fixup.py) | Builds the Google Docs update that fixes margins and fonts after import |
 | [`references/apify-boards.md`](references/apify-boards.md) | Tested scraper settings, prices, caps and date filters |

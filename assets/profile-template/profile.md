@@ -20,6 +20,9 @@ Resume source: <path to the original PDF or DOCX>
 | Search window | 14 days (30 after a gap of more than 14 days) |
 | Older strong matches | flagged up to 30 days, never shortlisted |
 | Auto-shortlist per run | 3 |
+| Hybrid OK in | <city and nearby cities, or none> |
+| Skip titles containing | <words, or none> |
+| Exchange rate | 1 USD = <today's rate> <minimum pay currency> |
 | Stale lead | still New 30 days after posting |
 | Searches | weekly |
 | Apify account | <whose account; the token is configured in the Apify connector> |

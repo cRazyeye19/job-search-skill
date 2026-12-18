@@ -24,7 +24,8 @@ harness loads tools on demand, load them before the first step that needs them.
 | Change a sheet's structure | Sheets `spreadsheets.batchUpdate` (`insertDimension`, `updateFilterView`, conditional formats, validation) | Tracker columns and views |
 | Run a scraper and read its results | Apify MCP server tools `call-actor`, `get-actor-run`, `get-dataset-items`, `fetch-actor-details`; or the Apify REST API with the account token | Searching job boards |
 | Read the Apify balance | `GET https://api.apify.com/v2/users/me/limits` (the Apify MCP server can serve it as a resource) | The budget check before each search |
-| Run Python 3.9+ | a shell | The two bundled scripts |
+| Run Python 3.9+ | a shell | The bundled scripts |
+| Download a run's results | network access from that shell (HTTPS to api.apify.com) | `screen_leads.py` reading results links; without it, pass saved files |
 | Ask the user and wait | the harness's normal chat turn | Setting up a new profile, and choosing a profile when several exist and none was named |
 
 The Apify MCP server (https://mcp.apify.com, or the `@apify/actors-mcp-server` package) is the
@@ -39,7 +40,8 @@ same in every harness, so its tool names above are stable.
   but the fix-up can't run. Tell the user to set the margins to 0.6 inches left and right and
   0.5 inches top and bottom (File > Page setup).
 - **No shell:** the scripts can't run. Build the HTML by following `scripts/make_resumes.py`'s
-  layout, and the fix-up requests by following `scripts/docs_fixup.py`. This is slower and more
+  layout, and the fix-up requests by following `scripts/docs_fixup.py`. Screen by reading every
+  result, applying the rules in `scripts/screen_leads.py`. This is slower and more
   error-prone; prefer a harness with a shell.
 - **No PDF export or no way to view a PDF:** read the doc back as text instead, and tell the user
   the layout wasn't checked visually.

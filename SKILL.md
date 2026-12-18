@@ -72,7 +72,7 @@ interrupted run resumes where it stopped instead of searching or creating docs t
 
 ```json
 {"date": "2026-12-18", "phase": "searched",
- "apify_runs": [{"board": "Himalayas", "runId": "...", "usageTotalUsd": 0.01}],
+ "apify_runs": [{"board": "Himalayas", "runId": "...", "usageTotalUsd": 0.01, "results": "<results link>"}],
  "jobs": {"<Job Link>": {"resume_doc": "<doc ID or null>", "cover_doc": "<doc ID or null>"}}}
 ```
 
@@ -81,8 +81,8 @@ tracker), `shortlisted`, `tailoring` (each doc ID recorded the moment the doc ex
 run that searches or tailors starts a fresh file with today's date and phase `started`, once the
 last one is `done`.
 
-To resume from `started` or `searched`, read the recorded runs' results (`get-dataset-items`)
-instead of running those boards again, and run only the boards not yet recorded; when a dataset
+To resume from `started` or `searched`, screen the recorded runs' results links again instead of
+running those boards again, and run only the boards not yet recorded; when a dataset
 is gone, run that board again within its cap. From
 `logged` on, the leads are in the tracker: the run's leads are those with Date Found equal to
 the file's date.
@@ -103,7 +103,10 @@ Ask everything in **one message**, with the defaults shown so the user can just 
 Defaults, written into `profile.md` unless the user changes them: boards Himalayas, Indeed,
 OnlineJobsPH, LinkedIn; search window 14 days; older strong matches flagged up to 30 days;
 stale after 30 days; 1 USD maximum per search; 1 USD reserve; weekly searches; up to 3 leads
-shortlisted per run.
+shortlisted per run. Screening settings, per person: "Hybrid OK in" from their work-setup answer
+(the city and its neighbors, or none); "Skip titles containing" empty, with suggestions from
+their target roles (for example software, engineer, tester for a non-technical QA search); and
+"Exchange rate" at today's rate for the minimum pay's currency.
 Copy `assets/profile-template/` to `profiles/<name>/` to start the folder (lowercase first
 name, for example `profiles/john/`).
 
@@ -152,10 +155,12 @@ what you're searching for in the summary afterward.
    each with its `maxTotalChargeUsd` cap. Pass ids and links already in the tracker where the
    board accepts them, so they aren't billed twice. Record each run's id and `usageTotalUsd` in
    `run.json` as it finishes; when all have, set the phase to `searched`.
-5. **Screen every result.** Drop: links already in the tracker; postings older than the window
-   (except as below); setups or locations the profile excludes; pay clearly below the minimum;
-   deal-breakers. Read the full description: titles mislead, and "remote" filters don't always
-   work.
+5. **Screen.** Run `scripts/screen_leads.py` with each run's results link and the profile's
+   settings (`references/apify-boards.md`, "Screening"). It drops what the rules settle and writes
+   the rest to its `--out` file. Read every result in that file's `read` list in full: titles
+   mislead. Drop deal-breakers (a "Names <tool>" mark means check whether the posting requires
+   it) and anything else the profile excludes. Its marks start that lead's Gaps / Watch-outs.
+   Done when every result in `read` is logged or dropped with a reason.
 6. **Score fit** against the resume: High (most hard requirements met, core duties match),
    Medium-High, Medium, Low (hard requirements missing). In Why it fits, name the posting's asks
    that the resume meets; in Gaps / Watch-outs, the ones it doesn't, plus red flags.

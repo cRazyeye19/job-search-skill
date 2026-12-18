@@ -2,6 +2,19 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.5.0 – 2026-12-18
+
+**Screening by script.** New `scripts/screen_leads.py` reads each board's results straight from
+the run's results link and drops what rules settle: duplicates, postings over 30 days old, pay
+below the minimum, stated onsite, hybrid outside the allowed places, skipped title words, and
+postings that never say remote while naming an office city. It keeps anything in doubt and marks
+it. The agent then reads in full only what's left (on the first real run: 28 of 136).
+
+- Three new per-profile settings: "Hybrid OK in", "Skip titles containing" and "Exchange rate".
+  Add them to existing profiles' `profile.md`; new-profile setup asks for them.
+- The Indeed search's `-exclusions` come from "Skip titles containing".
+- `run.json` keeps each run's results link, so a resumed run screens again without searching.
+
 ## 0.4.3 – 2026-12-18
 
 Notes in `references/apify-boards.md`, no behavior change:
