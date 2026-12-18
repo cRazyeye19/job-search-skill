@@ -1,0 +1,30 @@
+{
+  "source": "Fictional sample for trying the skill. Alex Rivera is not a real person.",
+  "name": "Alex Rivera",
+  "contact_line": "They/Them • Cebu City, Philippines • +63 900 000 0000 • alex.rivera@example.com",
+  "headline": "Quality Assurance Analyst",
+  "summary": "Quality Assurance Analyst with **6+ years** in contact center operations at Northwind Support Services. I audit **30+ customer interactions weekly** against client scorecards, run calibration sessions with team leads, and turn quality trends into coaching plans that **raised average QA scores by 12%**.",
+  "employers": [
+    {
+      "name": "Northwind Support Services",
+      "roles": [
+        {"title": "Quality Assurance Analyst", "dates": "03/2022 - Present", "bullets": [
+          {"id": "audit", "text": "Audit **30+ voice and chat interactions weekly** against client scorecards and SLAs for a retail e-commerce account."},
+          {"id": "calib", "text": "Run weekly calibration sessions with team leads, cutting scoring disagreements between evaluators **by half**."},
+          {"id": "coach", "text": "Turn monthly quality trends into targeted coaching plans that **raised average QA scores by 12%** in one year."}
+        ]},
+        {"title": "Customer Support Representative", "dates": "06/2019 - 03/2022", "bullets": [
+          {"id": "volume", "text": "Handled **60+ customer contacts a day** across voice, chat and email, meeting FCR and CSAT targets."},
+          {"id": "sop", "text": "Wrote **15 troubleshooting guides** that the account adopted as standard procedures."}
+        ]}
+      ]
+    }
+  ],
+  "skills": [
+    {"label": "Quality", "items": "QA Auditing, Scorecards, Calibration, Coaching Plans, Trend Reporting"},
+    {"label": "Tools", "items": "Zendesk, Google Sheets, Microsoft Excel (Pivot Tables), Salesforce Service Cloud"}
+  ],
+  "education": [
+    {"school": "Example State University", "degree": "Bachelor of Science in Psychology", "right": "Philippines • 2015 - 2019"}
+  ]
+}

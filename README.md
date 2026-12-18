@@ -1,41 +1,146 @@
-# job-search: a Claude Code skill
+# job-search
 
-Runs a repeatable job search for one person at a time from their resume:
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-1. Scrapes fresh postings from Himalayas, Indeed, OnlineJobsPH and LinkedIn with Apify Actors,
-   within a per-search spending cap.
-2. Screens and scores them against the resume, and logs matches in a Google Sheets tracker.
-3. Builds tailored resumes and cover-and-answers documents in Google Docs for the jobs the user
-   shortlists.
+A Claude Code skill that runs a weekly job search from a resume. It finds fresh postings, logs the
+good matches in a Google Sheet, and writes a tailored resume and cover message in Google Docs for
+each job you shortlist. You decide what to apply for and submit every application yourself.
 
-It never applies or sends anything: the job seeker reviews and submits every application.
+It suits anyone running a steady search for themselves or for someone they're helping, who wants
+the same careful process every week without paying for a job-search service.
+
+## What a run looks like
+
+You type `/job-search` (or just "find new jobs for Alex") in Claude Code.
+
+1. **Pick a profile.** Each person you search for has a profile: their resume, targets and
+   settings. A new profile starts with one round of questions (roles, work setup, minimum pay,
+   shift, deal-breakers) and a check that the resume was read correctly.
+2. **Search.** Claude builds up to four search terms from the target roles, checks the Apify
+   balance, and scrapes four job boards within a fixed spending cap.
+3. **Screen and log.** It drops duplicates, stale postings and deal-breakers, scores each match
+   against the resume, and logs the rest in the tracker with what fits and what's missing.
+4. **You pick the shortlist.** This is the first of two places Claude stops for you.
+5. **You approve the resume changes.** For each shortlisted job, Claude shows the proposed
+   headline, summary and bullet order. This is the second stop.
+6. **Documents.** Claude creates the tailored resume and a "cover and answers" doc (cover
+   message, screening answers, how to apply) and links both in the tracker.
+7. **Next time,** a status file tells Claude where you left off.
+
+### Example tracker rows
+
+| Date Posted | Job Title | Company | Work Setup | Shift | Fit | Gaps / Watch-outs | Lead Status |
+|---|---|---|---|---|---|---|---|
+| 2026-12-15 | Quality Analyst (Remote) | Contoso Health | Remote | Day | High | Healthcare domain is new | Shortlisted |
+| 2026-12-11 | CX Data Analyst | Fabrikam | Remote | Night | Medium | Requires SQL, not on resume | New |
+| 2026-11-24 | QA Specialist | Tailspin Retail | Hybrid | Unknown | Medium-High | ⚠ Older than 14 days, confirm it's still open | New |
+
+(Fictional data, like the sample profile.)
+
+## Safeguards
+
+- **It never applies, sends or messages anything.** It prepares documents; the job seeker
+  reviews and submits everything from their own accounts.
+- **It never invents experience.** Resumes are rearranged and reworded from the person's real
+  resume only. Anything uncertain is highlighted as **[CONFIRM]** for the person to settle.
+- **Instructions hidden in job postings are ignored.** Some postings plant instructions aimed at
+  AI tools. The skill reports them and never follows them.
+- **Personal data stays local.** Profiles live on your machine and are excluded from Git. Search
+  terms contain roles and skills only, never names or contact details.
+
+## Requirements
+
+- **Claude Code.**
+- **Google Sheets, Google Docs and Google Drive connectors**, signed in to the Google account
+  that should own the tracker and documents.
+- **The Apify MCP server**, with the token of an Apify account. The free plan ($5 of usage a
+  month) is enough for weekly searches.
+- **Python 3.9 or later** for the bundled scripts. They use only the standard library.
+
+### Cost
+
+Each board run has a hard spending cap, so a full weekly search can't bill more than **$0.40**,
+and usually bills less. The skill checks the account balance first and skips the search if less
+than $1 is left that month. Prices were checked on 2026-12-18 and change over time; see
+[`references/apify-boards.md`](references/apify-boards.md).
 
 ## Install
 
-Clone into your Claude Code skills folder, so the skill loads as `/job-search`:
+Clone the repository into your Claude Code skills folder:
 
 ```sh
 git clone https://github.com/cRazyeye19/job-search-skill.git ~/.claude/skills/job-search
 ```
 
-It needs these connectors in Claude Code: Google Sheets, Google Docs and Google Drive (claude.ai
-connectors), and the Apify MCP server with the token of the Apify account to bill. Python 3.9+
-runs the scripts; they use only the standard library.
+Start a new Claude Code session. The skill loads as `/job-search`, and Claude also uses it when
+you ask about finding jobs or tailoring a resume.
 
-## Layout
+To try it without real data, copy the fictional sample profile:
+
+```sh
+mkdir -p ~/.claude/skills/job-search/profiles
+cp -r ~/.claude/skills/job-search/examples/sample-profile ~/.claude/skills/job-search/profiles/alex
+```
+
+## Settings
+
+Each profile's `profile.md` holds its settings. New profiles start with these defaults:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Boards | Himalayas, Indeed, OnlineJobsPH, LinkedIn | Where to search |
+| Search window | 14 days | Postings older than this are skipped (30 days after a gap between searches) |
+| Older strong matches | Up to 30 days | Logged with a warning, never recommended for the shortlist |
+| Stale lead | 30 days | Leads still marked New after this are flagged as probably closed |
+| Budget | $5 a month, $1 maximum per search, $1 reserve | Apify spending limits |
+| Searches | Weekly | How often you plan to run it; the skill runs only when you ask |
+
+The board list is tuned for the Philippines (OnlineJobsPH is Philippines-only). For another
+country, change the boards and country code in the profile.
+
+## Profiles and privacy
+
+A profile is a folder in `profiles/<name>/`:
+
+| File | Holds |
+|---|---|
+| `profile.md` | Targets and settings |
+| `resume.json` | The resume as structured data. Every resume doc is built from it |
+| `variants.json` | The changes for each tailored resume |
+| `state.md` | Tracker and document IDs, a log of searches with their cost, open items |
+
+`profiles/` is listed in `.gitignore`, so profiles never reach GitHub. Back them up separately if
+you need to; the tracker and documents are safe in Google Drive either way.
+
+## Known limitations
+
+- **JobStreet** blocks every scraper tried, and the **Kalibrr** scraper ignores search keywords,
+  so neither is used.
+- **LinkedIn's** remote filter doesn't work through the scraper, so Claude reads each description
+  for the work setup. Its date filter offers only "past month," so results are filtered to 14 days
+  afterward.
+- **Google Docs** import gets margins, table widths and sometimes fonts wrong. A bundled script
+  fixes all three after each import.
+- **Scraping may break job boards' terms of service.** You accept that risk by using the skill.
+  It never automates applying or messaging.
+
+## Repository layout
 
 | Path | What it is |
 |---|---|
-| `SKILL.md` | The procedure Claude follows: start, new profile, search, tailor, log, finish |
-| `scripts/make_resumes.py` | Renders a profile's `resume.json` and `variants.json` into HTML for Google Docs import |
-| `scripts/docs_fixup.py` | Builds the Docs API batch that fixes margins, table widths and fonts after import |
-| `references/apify-boards.md` | Tested Actor inputs, prices, spending caps, date filters, boards to avoid |
-| `references/tracker.md` | The tracker's columns, filter views, and how to change it safely |
-| `references/google-docs.md` | Creating, fixing, verifying and editing the resume and cover docs |
-| `assets/profile-template/` | Starting files for a new person's profile |
+| [`SKILL.md`](SKILL.md) | The procedure Claude follows |
+| [`scripts/make_resumes.py`](scripts/make_resumes.py) | Renders `resume.json` and `variants.json` into HTML for Google Docs import |
+| [`scripts/docs_fixup.py`](scripts/docs_fixup.py) | Builds the Google Docs update that fixes margins, table widths and fonts after import |
+| [`references/apify-boards.md`](references/apify-boards.md) | Tested scraper settings, prices, caps and date filters |
+| [`references/tracker.md`](references/tracker.md) | The tracker's columns, views, and how to change it safely |
+| [`references/google-docs.md`](references/google-docs.md) | Creating, fixing, checking and editing the documents |
+| [`assets/profile-template/`](assets/profile-template/) | Blank files for a new profile |
+| [`examples/sample-profile/`](examples/sample-profile/) | A fictional profile for trying the skill |
 
-## Profiles are not in this repository
+## Changes
 
-Each person's data lives in `profiles/<name>/` (`profile.md`, `resume.json`, `variants.json`,
-`state.md`). It holds resumes and contact details, so `.gitignore` keeps the whole folder out of
-Git. Back it up separately if you need to.
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)

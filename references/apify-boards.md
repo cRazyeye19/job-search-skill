@@ -1,9 +1,20 @@
 # Job boards on Apify: settings, prices, quirks
 
-Checked on 2026-12-18 against each Actor's input schema and pricing, and against the inputs that
-returned results in the first search (2026-12-17). Prices are the FREE tier. If a run fails with
-"Input validation failed", fetch the Actor's input schema again with `fetch-actor-details`
-(`output: {inputSchema: true}`): Actors change their inputs, and the error names what changed.
+## Contents
+- Budget for one search
+- Search terms
+- Dates and freshness
+- Board settings that worked: OnlineJobsPH, Himalayas, LinkedIn, Indeed
+- Boards not to use
+- Terms of service
+
+**Last checked: 2026-12-18**, against each Actor's input schema and pricing, and against the
+inputs that returned results in a real search. Prices are the FREE tier. Actors change their
+prices and inputs without notice, so treat the numbers below as a starting point:
+- Before relying on a price, recheck it with `fetch-actor-details` (`output: {pricing: true}`).
+- If a run fails with "Input validation failed", fetch the input schema again
+  (`output: {inputSchema: true}`); the error names what changed.
+- The run costs recorded in the profile's `state.md` are more current than this file.
 
 All four Actors are **pay-per-event**, so `callOptions.maxTotalChargeUsd` is a hard cap on what a
 run can bill. Always pass it. `callOptions.maxItems` does nothing for these Actors; bound the work
