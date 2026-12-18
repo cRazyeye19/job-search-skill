@@ -1,0 +1,7 @@
+# Personal data: each person's profile (resume, contact details, tracker and doc IDs) stays local.
+profiles/
+
+# Build output and Python caches
+*.html
+__pycache__/
+*.pyc
