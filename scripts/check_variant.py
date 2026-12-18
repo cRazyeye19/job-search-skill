@@ -2,11 +2,15 @@
 """Check tailored resume variants against the base resume before any doc is built.
 
 Usage:
-  python check_variant.py <profile_dir> [--only NAME ...]
+  python check_variant.py <profile_dir> [--only NAME ...] [--posting FILE]
 
 Reads <profile_dir>/resume.json and <profile_dir>/variants.json (shapes in make_resumes.py).
 Prints "ok: <name>" for each clean variant and exits 0. Otherwise prints one line per problem,
 "<variant>: <field>: <problem>", and exits 1. Fix the variant and run it again until it exits 0.
+
+With --posting (the posting's text), a word of 4+ letters in a changed field that the posting
+uses and the resume never does is a problem too: borrowing the posting's words is how a resume
+claims more than it shows ("recurring" failure points, audits "of customer interactions").
 
 This is the mechanical half of the check. It can't judge plain-word stretches (a lowercase tool,
 a duty described bigger than it was); the review in references/review-variant.md covers those.
@@ -65,6 +69,37 @@ def unsupported_skills(groups, corpus):
     return out
 
 
+COMMON = {
+    "that", "this", "these", "those", "with", "from", "into", "onto", "over", "under", "than", "then",
+    "they", "them", "their", "there", "here", "have", "has", "had", "been", "being", "were", "will",
+    "would", "could", "should", "also", "more", "most", "much", "many", "such", "each", "every", "both",
+    "other", "which", "while", "when", "where", "what", "your", "ours", "about", "across", "through",
+    "within", "without", "using", "used", "very", "only", "well", "make", "made", "work", "working",
+    "years", "year", "team", "teams", "role", "including", "strong",
+}
+
+
+def echoes(text, corpus, posting):
+    """Words in text that the posting uses and the resume doesn't (plurals count, common words skipped)."""
+    found = []
+    for w in re.findall(r"[A-Za-z]{4,}", text.replace("**", "")):
+        lw = w.lower()
+        if lw in COMMON or lw in found or on_resume(lw, corpus):
+            continue
+        stem = lw[:-1] if len(lw) > 4 and lw.endswith("s") else lw
+        if re.search(r"\b" + re.escape(stem), posting):
+            found.append(lw)
+    return found
+
+
+def changed_fields(v):
+    """(field, label, text) for every field a variant writes in its own words."""
+    out = [(f, "", v[f]) for f in ("headline", "summary") if v.get(f)]
+    out += [("bullet_text", f"{bid}: ", t) for bid, t in v.get("bullet_text", {}).items()]
+    out += [(f, f"{g['label']}: ", g["items"]) for f in ("skills_prepend", "skills") for g in v.get(f, [])]
+    return out
+
+
 def resume_text(base):
     """Every text field of the base resume, joined, without bold markers."""
     parts = [base["headline"], base["summary"]]
@@ -77,8 +112,8 @@ def resume_text(base):
     return "\n".join(parts).replace("**", "")
 
 
-def problems(base, v):
-    """Return (field, problem) pairs for one variant."""
+def problems(base, v, posting=None):
+    """Return (field, problem) pairs for one variant; posting is the posting's text, if given."""
     out = []
     corpus = resume_text(base)
     originals = {b["id"]: b["text"] for e in base["employers"] for r in e["roles"] for b in r["bullets"]}
@@ -104,6 +139,11 @@ def problems(base, v):
     for field in ("skills_prepend", "skills"):
         for item in unsupported_skills(v.get(field, []), corpus):
             out.append((field, f"{item}: a word in this skill isn't on the resume"))
+    if posting:
+        for field, label, text in changed_fields(v):
+            words = echoes(text, corpus, posting.lower())
+            if words:
+                out.append((field, f"{label}posting words not on the resume: {', '.join(words)}"))
     try:
         apply_variant(base, v)
     except VariantError as e:
@@ -116,14 +156,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("profile_dir")
     ap.add_argument("--only", nargs="*", help="variant names to check (default: all)")
+    ap.add_argument("--posting", help="the posting's text, to catch words borrowed from it")
     a = ap.parse_args()
+    posting = open(a.posting, encoding="utf-8").read() if a.posting else None
     base = json.load(open(os.path.join(a.profile_dir, "resume.json"), encoding="utf-8"))
     variants = json.load(open(os.path.join(a.profile_dir, "variants.json"), encoding="utf-8"))
     failed = False
     for name, v in variants.items():
         if a.only and name not in a.only:
             continue
-        found = problems(base, v)
+        found = problems(base, v, posting)
         for field, problem in found:
             print(f"{name}: {field}: {problem}")
         if found:

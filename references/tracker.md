@@ -10,7 +10,7 @@ in the Sheets UI, so check that dates and links landed as dates and links.
 | Col | Header | Values |
 |---|---|---|
 | A | Date Found | real date |
-| B | Date Posted | real date, validated as a date. Convert "3 days ago" to a date when scraping. Unknown → leave blank and say "Date unknown" in Gaps / Watch-outs |
+| B | Date Posted | real date, validated as a date. Convert "3 days ago" to a date when scraping. Unknown → leave blank and start Gaps / Watch-outs with "⚠ Date unknown" |
 | C | Platform | Himalayas, Indeed, OnlineJobsPH, LinkedIn, or where it came from |
 | D | Job Title | as posted |
 | E | Company | as posted; "Not listed" if hidden |
@@ -22,7 +22,7 @@ in the Sheets UI, so check that dates and links landed as dates and links.
 | K | Shift | Day / Night / Mixed / Unknown (dropdown, colored) |
 | L | Fit | High / Medium-High / Medium / Low (dropdown) |
 | M | Why it fits | the posting's asks that the resume matches, in the posting's words; starts with "Auto-shortlisted: <fit>, posted <date>." when the run shortlisted it |
-| N | Gaps / Watch-outs | missing requirements, red flags, application instructions, "⚠ Older than 14 days – confirm it's still open" |
+| N | Gaps / Watch-outs | missing requirements, red flags, application instructions. Starts with "⚠" when something must be confirmed before applying (an older posting, an unknown date, an unclear work setup); auto-shortlisting skips those leads |
 | O | Resume Doc | `=HYPERLINK("<doc url>","Resume – <Company>")` |
 | P | Lead Status | New / Shortlisted / Applied / Skipped / Closed (dropdown) |
 

@@ -98,11 +98,11 @@ Ask everything in **one message**, with the defaults shown so the user can just 
 5. Shift preference (day preferred / day only / any)
 6. Deal-breakers, and anything they don't want claimed or shown
 7. Tracker: use an existing Google Sheet (link) or create a new one
-8. Apify account to use, and monthly budget (default $5, the free tier)
+8. Apify account to use, and monthly budget (default 5 USD, the free tier)
 
 Defaults, written into `profile.md` unless the user changes them: boards Himalayas, Indeed,
 OnlineJobsPH, LinkedIn; search window 14 days; older strong matches flagged up to 30 days;
-stale after 30 days; $1 maximum per search; $1 reserve; weekly searches; up to 3 leads
+stale after 30 days; 1 USD maximum per search; 1 USD reserve; weekly searches; up to 3 leads
 shortlisted per run.
 Copy `assets/profile-template/` to `profiles/<name>/` to start the folder (lowercase first
 name, for example `profiles/john/`).
@@ -159,14 +159,16 @@ what you're searching for in the summary afterward.
 6. **Score fit** against the resume: High (most hard requirements met, core duties match),
    Medium-High, Medium, Low (hard requirements missing). In Why it fits, name the posting's asks
    that the resume meets; in Gaps / Watch-outs, the ones it doesn't, plus red flags.
-7. **Freshness rules:** keep anything inside the window. A High or Medium-High match 15 to 30
-   days old is logged with "⚠ Older than 14 days – confirm it's still open" and is never
-   shortlisted. Older than 30 days → drop. No date → log with "Date unknown".
+7. **Freshness and doubts:** keep anything inside the window. Older than 30 days → drop. Start
+   Gaps / Watch-outs with "⚠" for anything the job seeker must confirm before applying: a High
+   or Medium-High match 15 to 30 days old ("⚠ Older than 14 days – confirm it's still open"), no
+   date ("⚠ Date unknown"), or a work setup or location the posting leaves unclear or
+   contradicts ("⚠ Work setup unclear – …"). A "⚠" lead is never shortlisted automatically.
 8. **Log** what survives in the Leads tab as New (`references/tracker.md`), then mark stale
    leads (still New, posted 30+ days ago). Set the phase to `logged`.
 9. **Shortlist** by rule, up to the profile's "Auto-shortlist per run" (default 3): leads logged
-   this run with Fit High or Medium-High and a Date Posted inside the window, without "⚠ Older
-   than 14 days" or "Date unknown". Take High before Medium-High, newest first within each. Set
+   this run with Fit High or Medium-High, a Date Posted inside the window, and no "⚠" in Gaps /
+   Watch-outs. Take High before Medium-High, newest first within each. Set
    them to Shortlisted and start their Why it fits with "Auto-shortlisted: <fit>, posted
    <date>." Every other lead stays New, for the job seeker to shortlist or skip by hand. Set the
    phase to `shortlisted`.

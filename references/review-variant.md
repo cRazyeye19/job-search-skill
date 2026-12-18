@@ -27,7 +27,8 @@ names; the reviewer catches what reads true but isn't on the resume.
 
 1. Give every changed field a verdict, with a one-line reason.
 2. Apply the **revert** and **gap** verdicts to the entry in `variants.json`.
-3. Run `python <skill>/scripts/check_variant.py <profile_dir> --only "<Company>"`.
+3. Run `python <skill>/scripts/check_variant.py <profile_dir> --only "<Company>" --posting <posting file>`.
+   A posting word it flags is settled already: put back the resume's wording.
 
 **Done when** every changed field has a verdict and the check exits 0. Hand back the gap list.
 The gaps go into the cover doc and the lead's Gaps / Watch-outs, never into the resume.

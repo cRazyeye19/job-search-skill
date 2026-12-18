@@ -2,6 +2,21 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.4.1 – 2026-12-18
+
+Fixes from the first unattended run.
+
+- **Amounts in SKILL.md read "1 USD", not "$1".** Claude Code replaces `$0`, `$1`, … in a
+  skill with the words it was invoked with, so "$1 maximum per search" loaded as "test maximum
+  per search". A test now keeps `$<number>` out of SKILL.md.
+- **`check_variant.py --posting <file>`** flags words a tailored resume borrows from the posting
+  that the resume never uses (for example "recurring" failure points). Two reviewers had given
+  the same borrowed word opposite verdicts; the script now settles it the same way every time.
+  Tailoring and review pass the posting.
+- **Auto-shortlisting skips any lead whose Gaps / Watch-outs starts with "⚠"**, the mark for
+  anything to confirm before applying: an older posting, an unknown date, or a work setup the
+  posting leaves unclear or contradicts.
+
 ## 0.4.0 – 2026-12-18
 
 Runs without input after a profile is set up.

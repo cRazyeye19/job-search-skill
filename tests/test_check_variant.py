@@ -6,12 +6,18 @@ SAMPLE = os.path.join(ROOT, "examples", "sample-profile")
 SCRIPT = os.path.join(ROOT, "scripts", "check_variant.py")
 
 
-def check(variants, *args):
-    """Run check_variant.py on the sample resume with the given variants; return (exit code, stdout)."""
+def check(variants, *args, posting=None):
+    """Run check_variant.py on the sample resume with the given variants; return (exit code, stdout).
+
+    With posting text, it is written to a file and passed as --posting."""
     with tempfile.TemporaryDirectory() as d:
         shutil.copy(os.path.join(SAMPLE, "resume.json"), d)
         with open(os.path.join(d, "variants.json"), "w", encoding="utf-8") as f:
             json.dump(variants, f)
+        if posting is not None:
+            path = os.path.join(d, "posting.txt")
+            open(path, "w", encoding="utf-8").write(posting)
+            args = (*args, "--posting", path)
         r = subprocess.run([sys.executable, SCRIPT, d, *args], capture_output=True, text=True)
         return r.returncode, r.stdout
 
@@ -83,6 +89,36 @@ class CheckVariant(unittest.TestCase):
     def test_sample_profile_variants_pass(self):
         r = subprocess.run([sys.executable, SCRIPT, SAMPLE], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
+
+
+
+POSTING = "Identify recurring errors and process gaps. Track findings that matter in the CRM."
+CALIB_ECHO = {"Acme": {"bullet_text": {
+    "calib": "Run weekly calibration sessions with team leads, cutting recurring scoring disagreements **by half**."}}}
+
+
+class PostingEcho(unittest.TestCase):
+    def test_word_from_the_posting_not_on_the_resume_is_a_violation(self):
+        code, out = check(CALIB_ECHO, posting=POSTING)
+        self.assertEqual(code, 1)
+        self.assertIn("Acme: bullet_text: calib:", out)
+        self.assertIn("recurring", out)
+
+    def test_same_wording_passes_without_a_posting(self):
+        code, out = check(CALIB_ECHO)
+        self.assertEqual(code, 0, out)
+
+    def test_posting_word_that_is_also_on_the_resume_passes(self):
+        code, out = check({"Acme": {"summary": "Quality Assurance Analyst who runs calibration on quality trends in Zendesk."}},
+                          posting="We need someone who runs calibration on quality trends in Zendesk.")
+        self.assertEqual(code, 0, out)
+
+    def test_common_words_are_not_echoes(self):
+        code, out = check({"Acme": {"summary": "Quality Assurance Analyst with audits that matter to clients."}},
+                          posting=POSTING)
+        flagged = out.split("posting words not on the resume:")[-1]
+        self.assertNotIn("that", flagged)
+        self.assertIn("matter", flagged)
 
 
 if __name__ == "__main__":
