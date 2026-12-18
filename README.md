@@ -2,12 +2,15 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An [Agent Skill](https://agentskills.io) that runs a weekly job search from a resume. It finds fresh postings, logs the
-good matches in a Google Sheet, and writes a tailored resume and cover message in Google Docs for
-each job you shortlist. You decide what to apply for and submit every application yourself.
+An [Agent Skill](https://agentskills.io) that runs a repeatable job search from a resume. Each
+week it scrapes fresh postings from Himalayas, Indeed, OnlineJobsPH and LinkedIn through Apify,
+within a fixed spending cap. It scores the matches against the resume and logs them in a Google
+Sheets tracker, then writes a tailored resume and cover message in Google Docs for each job you
+shortlist.
 
-It suits anyone running a steady search for themselves or for someone they're helping, who wants
-the same careful process every week without paying for a job-search service.
+It never applies or sends anything: you decide what to apply for and submit every application
+yourself. It works with any agent that supports the Agent Skills format, and suits anyone running
+a steady search for themselves or for someone they're helping.
 
 ## What a run looks like
 
