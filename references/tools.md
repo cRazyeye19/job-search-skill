@@ -47,7 +47,7 @@ same in every harness, so its tool names above are stable.
 
 With the claude.ai Google connectors and the Apify MCP server.
 
-- Install path: `~/.claude/skills/job-search/`. The skill also runs as the `/job-search` command.
+- Install path: `~/.claude/skills/joblin/`. The skill also runs as the `/joblin` command.
 - Tools load on demand: use ToolSearch, for example `select:` with the names below.
 - Google tools (claude.ai connectors): Drive `create_file` (upload: `contentMimeType`
   "text/html"; pass the HTML as a file reference, `base64Content: "sha256:<hash>:<absolute

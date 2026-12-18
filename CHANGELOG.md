@@ -2,6 +2,16 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.3.0 – 2026-12-18
+
+Renamed from job-search to **joblin**.
+
+- The skill's `name`, its folder and its command are now `joblin` (`/joblin` in Claude Code).
+- The repository moved from `cRazyeye19/job-search-skill` to `cRazyeye19/joblin`; GitHub
+  redirects the old address.
+- To update an existing install, rename the skill folder from `job-search` to `joblin`. Profiles
+  inside it move with it.
+
 ## 0.2.0 – 2026-12-18
 
 Works with any agent harness that supports Agent Skills, not only Claude Code.

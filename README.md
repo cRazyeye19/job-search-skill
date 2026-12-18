@@ -1,4 +1,4 @@
-# job-search
+# joblin
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -14,7 +14,7 @@ a steady search for themselves or for someone they're helping.
 
 ## What a run looks like
 
-You ask your agent to "find new jobs for Alex" (in Claude Code, `/job-search` also works).
+You ask your agent to "find new jobs for Alex" (in Claude Code, `/joblin` also works).
 
 1. **Pick a profile.** Each person you search for has a profile: their resume, targets and
    settings. A new profile starts with one round of questions (roles, work setup, minimum pay,
@@ -72,23 +72,23 @@ than $1 is left that month. Prices were checked on 2026-12-18 and change over ti
 
 ## Install
 
-Clone the repository into your agent's skills folder, as a folder named `job-search` (the
+Clone the repository into your agent's skills folder, as a folder named `joblin` (the
 folder name must match the skill's name).
 
 ### Claude Code
 
 ```sh
-git clone https://github.com/cRazyeye19/job-search-skill.git ~/.claude/skills/job-search
+git clone https://github.com/cRazyeye19/joblin.git ~/.claude/skills/joblin
 ```
 
-Start a new session. The skill loads as `/job-search`, and the agent also uses it when you ask
+Start a new session. The skill loads as `/joblin`, and the agent also uses it when you ask
 about finding jobs or tailoring a resume.
 
 ### Other agents
 
 Many agents now read the Agent Skills format, but each looks in its own skills folder, and those
 paths change between releases. Check your agent's documentation for where user skills go, and
-clone into `<that folder>/job-search`. Then check `references/tools.md`: your harness needs tools
+clone into `<that folder>/joblin`. Then check `references/tools.md`: your harness needs tools
 for each operation listed there. A pull request adding your harness's tool names to
 `references/tools.md` is welcome.
 
@@ -98,8 +98,8 @@ To try it without real data, copy the fictional sample profile (shown here for C
 your skill folder's path):
 
 ```sh
-mkdir -p ~/.claude/skills/job-search/profiles
-cp -r ~/.claude/skills/job-search/examples/sample-profile ~/.claude/skills/job-search/profiles/alex
+mkdir -p ~/.claude/skills/joblin/profiles
+cp -r ~/.claude/skills/joblin/examples/sample-profile ~/.claude/skills/joblin/profiles/alex
 ```
 
 ## Settings

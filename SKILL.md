@@ -1,11 +1,11 @@
 ---
-name: job-search
+name: joblin
 description: Scrapes fresh jobs with Apify, tracks matches in Google Sheets, and generates tailored resumes and cover messages in Google Docs, without ever applying for anyone. Use it when the user wants to find jobs for themselves or someone else, tailor a resume or cover message to a posting, update the job tracker, or continue a job search.
 license: MIT
 compatibility: Needs tools for the Google Drive, Docs and Sheets APIs (upload with conversion, documents.get and batchUpdate, PDF export, values and batchUpdate), the Apify MCP server or API, and a shell with Python 3.9+. See references/tools.md.
 ---
 
-# Job search
+# Joblin
 
 This skill runs a repeatable job search for one person at a time. The procedure lives here; each
 person's data lives in a **profile folder**, so switching people means switching profiles, never
