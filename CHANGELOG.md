@@ -2,6 +2,15 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.4.3 – 2026-12-18
+
+Notes in `references/apify-boards.md`, no behavior change:
+- Read a run's cost from its run record; `get-actor-run` leaves `usageTotalUsd` out.
+- A run's results last the account's data retention (7 days on the free plan), which limits how
+  late an interrupted run can reuse them.
+- OnlineJobsPH: leave only-new mode off; an empty result usually means the terms found few
+  listings there, and `RUN-SUMMARY` shows why.
+
 ## 0.4.2 – 2026-12-18
 
 - **No repeated skills in a tailored resume.** When a variant adds a skills group at the top,

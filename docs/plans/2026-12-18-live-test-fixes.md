@@ -84,8 +84,9 @@ fields differ), so it goes through `/grill-with-docs` before any code.
 
 ## Task 6: notes in references (no code)
 
-- `apify-boards.md`: OnlineJobsPH only returns jobs new to this account since its last run
-  (today: 0 results). Say so, and that a 0 from it is normal.
+- `apify-boards.md`: OnlineJobsPH's 0 results came from the terms, not from its only-new mode
+  (that mode is off by default; its status line is misleading). Say how to read `RUN-SUMMARY`,
+  and that a 0 from it is normal. (Corrected when Task 6 was done: the first reading was wrong.)
 - `apify-boards.md`: unnamed datasets are kept 7 days (account `dataRetentionDays`), which
   bounds how late an interrupted run can resume from `run.json`.
 - CHANGELOG: 0.4.1 entry for the placeholder fix and Tasks 1–4 and 6.
