@@ -50,8 +50,7 @@ You ask your agent to "find new jobs for Alex" (in Claude Code, `/job-search` al
 
 ## Requirements
 
-- **An agent harness that supports Agent Skills** (`SKILL.md`). Tested in Claude Code; see
-  [Other agents](#other-agents).
+- **An agent harness that supports Agent Skills** (`SKILL.md`). See [Install](#install).
 - **Google Drive, Docs and Sheets tools** in that harness, signed in to the Google account that
   should own the tracker and documents. The skill needs API-level operations (for example Docs
   `documents.get` and `batchUpdate`), not just file upload. The full list, and what still works
@@ -73,7 +72,7 @@ than $1 is left that month. Prices were checked on 2026-12-18 and change over ti
 Clone the repository into your agent's skills folder, as a folder named `job-search` (the
 folder name must match the skill's name).
 
-### Claude Code (tested)
+### Claude Code
 
 ```sh
 git clone https://github.com/cRazyeye19/job-search-skill.git ~/.claude/skills/job-search
@@ -87,8 +86,8 @@ about finding jobs or tailoring a resume.
 Many agents now read the Agent Skills format, but each looks in its own skills folder, and those
 paths change between releases. Check your agent's documentation for where user skills go, and
 clone into `<that folder>/job-search`. Then check `references/tools.md`: your harness needs tools
-for each operation listed there. This hasn't been tested outside Claude Code yet; if you get it
-working elsewhere, a pull request adding your tool names to `references/tools.md` is welcome.
+for each operation listed there. A pull request adding your harness's tool names to
+`references/tools.md` is welcome.
 
 ### Try it with the sample profile
 

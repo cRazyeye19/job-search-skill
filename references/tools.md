@@ -8,7 +8,7 @@ harness loads tools on demand, load them before the first step that needs them.
 ## Contents
 - Capabilities
 - What still works when something is missing
-- Harness notes: Claude Code (tested)
+- Harness notes: Claude Code
 - Other harnesses
 
 ## Capabilities
@@ -43,10 +43,9 @@ same in every harness, so its tool names above are stable.
 - **No PDF export or no way to view a PDF:** read the doc back as text instead, and tell the user
   the layout wasn't checked visually.
 
-## Harness notes: Claude Code (tested)
+## Harness notes: Claude Code
 
-This skill was built and tested in Claude Code, with the claude.ai Google connectors and the
-Apify MCP server.
+With the claude.ai Google connectors and the Apify MCP server.
 
 - Install path: `~/.claude/skills/job-search/`. The skill also runs as the `/job-search` command.
 - Tools load on demand: use ToolSearch, for example `select:` with the names below.
@@ -69,5 +68,5 @@ Apify MCP server.
 
 Agent harnesses that support the Agent Skills format (`SKILL.md`) should run this skill if they
 have the capabilities above. Their skill folders and tool names differ and change between
-releases, so check your harness's documentation. Untested so far; if you run it elsewhere, add a
+releases, so check your harness's documentation. When you set it up in another harness, add a
 section here with the tool names you used.

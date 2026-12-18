@@ -1,8 +1,8 @@
 ---
 name: job-search
-description: Run a job search for a person from their resume - scrape fresh job postings with Apify (Himalayas, Indeed, OnlineJobsPH, LinkedIn), score and log matches in a Google Sheets tracker, and generate tailored resumes plus cover-message docs in Google Docs. Use this whenever the user wants to find jobs, look for new job postings or leads for themselves or someone else (a sibling, friend, client), tailor a resume to a specific job, write a cover message or screening answers for a posting, update the job tracker, log a job application, or pick up a job search from an earlier session, even if they don't say "skill" or name a job board.
+description: Runs a repeatable job search for a person from their resume. It scrapes fresh postings from job boards (Himalayas, Indeed, OnlineJobsPH, LinkedIn) through Apify within a spending cap, scores and logs matches in a Google Sheets tracker, and builds tailored resumes and cover-message documents in Google Docs. It never applies or sends anything on anyone's behalf. Use it whenever the user wants to find jobs or new job leads for themselves or someone else (a sibling, friend or client), tailor a resume to a posting, write a cover message or screening answers, update or review a job tracker, log an application, or continue a job search from an earlier session, even if they don't mention a skill or name a job board.
 license: MIT
-compatibility: Needs tools for the Google Drive, Docs and Sheets APIs (upload with conversion, documents.get and batchUpdate, PDF export, values and batchUpdate), the Apify MCP server or API, and a shell with Python 3.9+. Tested in Claude Code; see references/tools.md for other harnesses.
+compatibility: Needs tools for the Google Drive, Docs and Sheets APIs (upload with conversion, documents.get and batchUpdate, PDF export, values and batchUpdate), the Apify MCP server or API, and a shell with Python 3.9+. See references/tools.md.
 ---
 
 # Job search
@@ -17,7 +17,7 @@ into the skill folder.
 
 Steps below name the underlying API operation (for example Docs `documents.get`), not a tool,
 because tool names differ between agent harnesses. `references/tools.md` maps each operation to
-tools, says what still works when one is missing, and has notes for the harnesses tested so far.
+tools, says what still works when one is missing, and has notes for specific harnesses.
 
 A profile folder holds:
 - `profile.md`: targets and settings (roles, setup, pay, shift, freshness, budget, boards)
