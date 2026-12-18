@@ -1,6 +1,8 @@
 ---
 name: job-search
 description: Run a job search for a person from their resume - scrape fresh job postings with Apify (Himalayas, Indeed, OnlineJobsPH, LinkedIn), score and log matches in a Google Sheets tracker, and generate tailored resumes plus cover-message docs in Google Docs. Use this whenever the user wants to find jobs, look for new job postings or leads for themselves or someone else (a sibling, friend, client), tailor a resume to a specific job, write a cover message or screening answers for a posting, update the job tracker, log a job application, or pick up a job search from an earlier session, even if they don't say "skill" or name a job board.
+license: MIT
+compatibility: Needs tools for the Google Drive, Docs and Sheets APIs (upload with conversion, documents.get and batchUpdate, PDF export, values and batchUpdate), the Apify MCP server or API, and a shell with Python 3.9+. Tested in Claude Code; see references/tools.md for other harnesses.
 ---
 
 # Job search
@@ -9,9 +11,13 @@ This skill runs a repeatable job search for one person at a time. The procedure 
 person's data lives in a **profile folder**, so switching people means switching profiles, never
 editing the skill.
 
-Profiles are in this skill's own folder, at `profiles/<name>/` (normally
-`~/.claude/skills/job-search/profiles/<name>/`). They hold personal data: never copy them into
-anything shared, and never write build files into the skill folder.
+Profiles are in this skill's own folder, at `profiles/<name>/`, wherever your agent installed the
+skill. They hold personal data: never copy them into anything shared, and never write build files
+into the skill folder.
+
+Steps below name the underlying API operation (for example Docs `documents.get`), not a tool,
+because tool names differ between agent harnesses. `references/tools.md` maps each operation to
+tools, says what still works when one is missing, and has notes for the harnesses tested so far.
 
 A profile folder holds:
 - `profile.md`: targets and settings (roles, setup, pay, shift, freshness, budget, boards)
@@ -23,6 +29,7 @@ Reference files, read when you reach that step:
 - `references/apify-boards.md`: board inputs, prices, caps, date filters, boards to avoid
 - `references/tracker.md`: the Sheets tracker's columns, views, and how to change it safely
 - `references/google-docs.md`: building, fixing, verifying and editing the docs
+- `references/tools.md`: the tools this skill needs, per harness
 - `scripts/make_resumes.py` and `scripts/docs_fixup.py`: run them, don't rewrite them
 
 ## Ground rules
@@ -47,10 +54,9 @@ These keep the job seeker safe and credible, so hold to them even when asked to 
 1. **Pick the profile.** List the folders in `profiles/`. If the user named the person, use that
    profile; if there's only one, confirm it in one line and continue; otherwise ask. "New
    profile" goes to step 2.
-2. **Load the tools** with ToolSearch: Google Sheets, Google Docs and Google Drive (the
-   `claude_ai_Google_*` tools) and Apify (`mcp__apify__*`). If one is missing, say which and what
-   it blocks (Apify: searching; Sheets: the tracker; Docs/Drive: documents), and carry on with the
-   rest. Connectors added mid-session only load in a new session.
+2. **Find the tools** listed in `references/tools.md` (Google Drive, Docs and Sheets; Apify; a
+   shell), loading them first if your harness loads tools on demand. If one is missing, say which
+   and what it blocks, using that file's "What still works" list, and carry on with the rest.
 3. **Read `state.md` and `profile.md`.** Then go to step 3, or straight to the user's request if
    they already said what they want.
 

@@ -2,6 +2,18 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.2.0 – 2026-12-18
+
+Works with any agent harness that supports Agent Skills, not only Claude Code.
+
+- Steps name the underlying Google and Apify API operations instead of Claude Code tool names.
+- New `references/tools.md`: the operations the skill needs, what still works when one is
+  missing, and per-harness tool names (Claude Code tested so far).
+- `SKILL.md` declares `license` and `compatibility` in its frontmatter (Agent Skills spec).
+- README: requirements and install for any agent, with Claude Code as the tested example.
+- Script descriptions refer to the Docs API (`documents.get`, `documents.batchUpdate`); the
+  scripts' behavior is unchanged.
+
 ## 0.1.0 – 2026-12-18
 
 First version.

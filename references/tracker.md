@@ -1,8 +1,9 @@
 # The job tracker (Google Sheets)
 
-One spreadsheet per profile, with two tabs. Its ID is in the profile's `state.md`. Read
-`anthropic-skills:google-workspace` and its `references/sheets.md` before the first Sheets write
-of a session.
+One spreadsheet per profile, with two tabs. Its ID is in the profile's `state.md`. Tool names for
+each operation are in `tools.md`; if your harness has a general Google Sheets guide or skill, read
+it before the first Sheets write of a session. Sheets write tools often parse input like typing
+in the Sheets UI, so check that dates and links landed as dates and links.
 
 ## Leads tab: every lead worth logging
 
@@ -59,9 +60,9 @@ month and year), so it uses a custom formula condition on Date Posted:
 
 ## Creating a tracker for a new profile
 
-Create the spreadsheet with Drive `create_file` (`contentMimeType`
-`application/vnd.google-apps.spreadsheet`), rename the first tab to Leads and add Applications,
-then in one `update_spreadsheet` batch: headers, frozen header row, the dropdowns above as
+Create the spreadsheet (Drive `files.create`, type `application/vnd.google-apps.spreadsheet`),
+rename the first tab to Leads and add Applications, then in one Sheets
+`spreadsheets.batchUpdate`: headers, frozen header row, the dropdowns above as
 `setDataValidation`, date validation on the date columns, the conditional formats, the basic
 filter over A1:P500, and the five filter views. Read it back and check every view before use.
 

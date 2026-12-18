@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Render a profile's resume.json (+ variants.json) into HTML files for Google Drive import.
 
-Drive's create_file with contentMimeType "text/html" converts each file into a native Google Doc.
-After creating a doc, run docs_fixup.py on its read_doc JSON: the import ignores page margins
-and scales table widths, so those are fixed through the Docs API.
+Uploading an HTML file to Google Drive with conversion to a Google Doc (Drive API files.create,
+target type application/vnd.google-apps.document) turns it into a native, editable doc.
+After creating a doc, run docs_fixup.py on its Docs API documents.get JSON: the import ignores
+page margins and scales table widths, so those are fixed through the Docs API.
 
 Usage:
   python make_resumes.py <profile_dir> [--out DIR] [--only NAME ...]
 
 Reads <profile_dir>/resume.json and, if present, <profile_dir>/variants.json.
 Writes one HTML file per output to --out (default: a new temporary folder, so build files never
-land in the skill folder; pass the session's scratchpad as --out when there is one):
+land in the skill folder; pass your session's temporary or scratch folder as --out if it has one):
   BASE.html            the faithful copy of the resume
   <variant name>.html  one per variant
-Prints each path with its sha256, ready for create_file's file reference.
+Prints each path with its sha256 (some harnesses upload a local file by its hash and path).
 
 resume.json shape (text fields may use **bold** markers):
 {

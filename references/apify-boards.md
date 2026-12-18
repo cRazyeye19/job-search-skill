@@ -33,15 +33,17 @@ The caps add up to $0.40, under the default $1 ceiling per search. A typical sea
 because few boards fill their limit. If a profile drops a board, its share is simply not spent;
 don't raise the others to use it up.
 
-**Before any run**, read the account's balance:
-`ReadMcpResourceTool` with server `apify`, uri `https://api.apify.com/v2/users/me/limits`.
+**Before any run**, read the account's balance from
+`https://api.apify.com/v2/users/me/limits` (through the Apify MCP server's resources, or the API
+with the account token; see `tools.md`).
 Remaining = `limits.maxMonthlyUsageUsd - current.monthlyUsageUsd`. If remaining is under the
 profile's reserve ($1 by default), skip scraping and say so, with the reset date
 (`monthlyUsageCycle.endAt`, plus one day). If remaining is above the reserve but below the
 sum of the caps, run the boards in the order of the table above until the money runs out.
 
-**After each run**, call `get-actor-run` and record its `usageTotalUsd` in the profile's
-`state.md` run log. After a few runs, those numbers are better than this table.
+**After each run**, read the run's details (`get-actor-run` on the Apify MCP server) and record
+its `usageTotalUsd` in the profile's `state.md` run log. After a few runs, those numbers are
+better than this table.
 
 ## Search terms
 

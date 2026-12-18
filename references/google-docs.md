@@ -1,25 +1,25 @@
 # Resume and cover docs in Google Docs
 
-Read `anthropic-skills:google-workspace` and its `references/docs.md` before the first Docs or
-Drive write of a session. This file covers only what's specific to these documents.
+This file covers only what's specific to these documents. Tool names for each operation are in
+`tools.md`; if your harness has a general Google Workspace guide or skill, read it first.
 
 ## Making a resume doc
 
-1. Build the HTML: `python <skill>/scripts/make_resumes.py <profile_dir> --out <scratch dir> [--only NAME]`.
-   It prints `<sha256>  <path>` per file.
-2. Create the doc with Drive `create_file`: `title` "Resume – <First name> – <Company>" (or
-   "– BASE"), `contentMimeType` "text/html", and `base64Content` set to the file reference
-   `sha256:<hash>:<absolute path>`. The reply's `fileSize` of "1" is normal for Google Docs; it
-   doesn't mean the doc is empty.
-3. Read it with `read_doc` (the result is saved to a file), then run
-   `python <skill>/scripts/docs_fixup.py <saved read_doc file>` and send its output to
-   `update_doc` as is. It fixes the margins, the title/date table widths and any fallback font.
-   Never change the font any other way: a font change without the bold field turns all bold text
-   regular.
-4. Verify: export with Drive `download_file_content` (`exportMimeType` "application/pdf") and read
-   the saved PDF. Check that it's one page (two at most for long careers), dates are flush right,
-   bold is where the resume has it, nothing is in Arial, and there is no [CONFIRM] left that the
-   job seeker hasn't seen.
+1. Build the HTML: `python <skill>/scripts/make_resumes.py <profile_dir> --out <temporary folder> [--only NAME]`.
+   It prints `<sha256>  <path>` per file (some harnesses upload a file by its hash and path).
+2. Create the doc: upload the HTML file to Drive, converted to a Google Doc (Drive `files.create`,
+   content type `text/html`, target `application/vnd.google-apps.document`). Title it
+   "Resume – <First name> – <Company>" (or "– BASE").
+3. Read the new doc's full structure (Docs `documents.get`) and save the JSON to a file. Run
+   `python <skill>/scripts/docs_fixup.py <saved JSON>` and send its output unchanged as a Docs
+   `documents.batchUpdate` (it includes `documentId`, `requests` and the `writeControl` revision
+   guard). It fixes the margins, the title/date table widths and any fallback font. Never change
+   the font any other way: a font change without the bold field turns all bold text regular.
+4. Verify: export the doc as PDF (Drive `files.export`, `application/pdf`) and look at the pages.
+   Check that it's one page (two at most for long careers), dates are flush right, bold is where
+   the resume has it, nothing is in Arial, and there is no [CONFIRM] left that the job seeker
+   hasn't seen. If you can't view a PDF, read the doc back as text and tell the user the layout
+   wasn't checked.
 
 ## Changing an existing resume doc
 

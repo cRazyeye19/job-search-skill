@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Claude Code skill that runs a weekly job search from a resume. It finds fresh postings, logs the
+An [Agent Skill](https://agentskills.io) that runs a weekly job search from a resume. It finds fresh postings, logs the
 good matches in a Google Sheet, and writes a tailored resume and cover message in Google Docs for
 each job you shortlist. You decide what to apply for and submit every application yourself.
 
@@ -11,21 +11,21 @@ the same careful process every week without paying for a job-search service.
 
 ## What a run looks like
 
-You type `/job-search` (or just "find new jobs for Alex") in Claude Code.
+You ask your agent to "find new jobs for Alex" (in Claude Code, `/job-search` also works).
 
 1. **Pick a profile.** Each person you search for has a profile: their resume, targets and
    settings. A new profile starts with one round of questions (roles, work setup, minimum pay,
    shift, deal-breakers) and a check that the resume was read correctly.
-2. **Search.** Claude builds up to four search terms from the target roles, checks the Apify
+2. **Search.** The agent builds up to four search terms from the target roles, checks the Apify
    balance, and scrapes four job boards within a fixed spending cap.
 3. **Screen and log.** It drops duplicates, stale postings and deal-breakers, scores each match
    against the resume, and logs the rest in the tracker with what fits and what's missing.
-4. **You pick the shortlist.** This is the first of two places Claude stops for you.
-5. **You approve the resume changes.** For each shortlisted job, Claude shows the proposed
+4. **You pick the shortlist.** This is the first of two places the agent stops for you.
+5. **You approve the resume changes.** For each shortlisted job, the agent shows the proposed
    headline, summary and bullet order. This is the second stop.
-6. **Documents.** Claude creates the tailored resume and a "cover and answers" doc (cover
+6. **Documents.** The agent creates the tailored resume and a "cover and answers" doc (cover
    message, screening answers, how to apply) and links both in the tracker.
-7. **Next time,** a status file tells Claude where you left off.
+7. **Next time,** a status file tells the agent where you left off.
 
 ### Example tracker rows
 
@@ -50,12 +50,16 @@ You type `/job-search` (or just "find new jobs for Alex") in Claude Code.
 
 ## Requirements
 
-- **Claude Code.**
-- **Google Sheets, Google Docs and Google Drive connectors**, signed in to the Google account
-  that should own the tracker and documents.
-- **The Apify MCP server**, with the token of an Apify account. The free plan ($5 of usage a
-  month) is enough for weekly searches.
-- **Python 3.9 or later** for the bundled scripts. They use only the standard library.
+- **An agent harness that supports Agent Skills** (`SKILL.md`). Tested in Claude Code; see
+  [Other agents](#other-agents).
+- **Google Drive, Docs and Sheets tools** in that harness, signed in to the Google account that
+  should own the tracker and documents. The skill needs API-level operations (for example Docs
+  `documents.get` and `batchUpdate`), not just file upload. The full list, and what still works
+  when one is missing, is in [`references/tools.md`](references/tools.md).
+- **The [Apify MCP server](https://docs.apify.com/mcp)** (hosted at `mcp.apify.com`, or
+  `npx @apify/actors-mcp-server`), with the token of an Apify account. The free plan ($5 of usage
+  a month) is enough for weekly searches.
+- **A shell with Python 3.9 or later** for the bundled scripts. They use only the standard library.
 
 ### Cost
 
@@ -66,16 +70,30 @@ than $1 is left that month. Prices were checked on 2026-12-18 and change over ti
 
 ## Install
 
-Clone the repository into your Claude Code skills folder:
+Clone the repository into your agent's skills folder, as a folder named `job-search` (the
+folder name must match the skill's name).
+
+### Claude Code (tested)
 
 ```sh
 git clone https://github.com/cRazyeye19/job-search-skill.git ~/.claude/skills/job-search
 ```
 
-Start a new Claude Code session. The skill loads as `/job-search`, and Claude also uses it when
-you ask about finding jobs or tailoring a resume.
+Start a new session. The skill loads as `/job-search`, and the agent also uses it when you ask
+about finding jobs or tailoring a resume.
 
-To try it without real data, copy the fictional sample profile:
+### Other agents
+
+Many agents now read the Agent Skills format, but each looks in its own skills folder, and those
+paths change between releases. Check your agent's documentation for where user skills go, and
+clone into `<that folder>/job-search`. Then check `references/tools.md`: your harness needs tools
+for each operation listed there. This hasn't been tested outside Claude Code yet; if you get it
+working elsewhere, a pull request adding your tool names to `references/tools.md` is welcome.
+
+### Try it with the sample profile
+
+To try it without real data, copy the fictional sample profile (shown here for Claude Code; use
+your skill folder's path):
 
 ```sh
 mkdir -p ~/.claude/skills/job-search/profiles
@@ -116,7 +134,7 @@ you need to; the tracker and documents are safe in Google Drive either way.
 
 - **JobStreet** blocks every scraper tried, and the **Kalibrr** scraper ignores search keywords,
   so neither is used.
-- **LinkedIn's** remote filter doesn't work through the scraper, so Claude reads each description
+- **LinkedIn's** remote filter doesn't work through the scraper, so the agent reads each description
   for the work setup. Its date filter offers only "past month," so results are filtered to 14 days
   afterward.
 - **Google Docs** import gets margins, table widths and sometimes fonts wrong. A bundled script
@@ -128,12 +146,13 @@ you need to; the tracker and documents are safe in Google Drive either way.
 
 | Path | What it is |
 |---|---|
-| [`SKILL.md`](SKILL.md) | The procedure Claude follows |
+| [`SKILL.md`](SKILL.md) | The procedure the agent follows |
 | [`scripts/make_resumes.py`](scripts/make_resumes.py) | Renders `resume.json` and `variants.json` into HTML for Google Docs import |
 | [`scripts/docs_fixup.py`](scripts/docs_fixup.py) | Builds the Google Docs update that fixes margins, table widths and fonts after import |
 | [`references/apify-boards.md`](references/apify-boards.md) | Tested scraper settings, prices, caps and date filters |
 | [`references/tracker.md`](references/tracker.md) | The tracker's columns, views, and how to change it safely |
 | [`references/google-docs.md`](references/google-docs.md) | Creating, fixing, checking and editing the documents |
+| [`references/tools.md`](references/tools.md) | The operations the skill needs, what works without each one, and tool names per harness |
 | [`assets/profile-template/`](assets/profile-template/) | Blank files for a new profile |
 | [`examples/sample-profile/`](examples/sample-profile/) | A fictional profile for trying the skill |
 

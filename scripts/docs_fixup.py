@@ -10,11 +10,13 @@ Drive's HTML import gets three things wrong, and each one was seen on real resum
      script sets the font one run at a time and writes each run's bold back explicitly.
 
 Usage:
-  python docs_fixup.py <read_doc.json> [--font Roboto] [--margin-x 43] [--margin-y 36] [--right-col 186]
+  python docs_fixup.py <document.json> [--font Roboto] [--margin-x 43] [--margin-y 36] [--right-col 186]
 
-<read_doc.json> is a saved read_doc result (the {"content": {...}} wrapper is fine).
-Prints the full update_doc arguments as JSON: documentId, requests, and writeControl with the
-read's revisionId. Pass them to update_doc unchanged. If it prints "nothing to fix", send nothing.
+<document.json> is the doc's Google Docs API `documents.get` response, saved to a file. A tool
+result that wraps it as {"content": {...}} is accepted too.
+Prints JSON with documentId, requests, and writeControl (the read's revisionId as
+requiredRevisionId): the body of a Docs API `documents.batchUpdate` for that document. Send it
+unchanged. If it prints "nothing to fix", send nothing.
 Read the doc again before any later batch: indexes and the revision go stale after a write.
 """
 import argparse, json, sys
@@ -44,14 +46,14 @@ def runs(content, out, heading=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("read_doc_json")
+    ap.add_argument("document_json")
     ap.add_argument("--font", default="Roboto")
     ap.add_argument("--margin-x", type=float, default=43)
     ap.add_argument("--margin-y", type=float, default=36)
     ap.add_argument("--right-col", type=float, default=186)
     a = ap.parse_args()
 
-    d = load(a.read_doc_json)
+    d = load(a.document_json)
     tab = d["tabs"][0]
     tab_id = tab["tabProperties"]["tabId"]
     doc = tab["documentTab"]
