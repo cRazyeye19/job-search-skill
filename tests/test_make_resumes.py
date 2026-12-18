@@ -26,6 +26,43 @@ def set_first_role_dates(dates):
     return change
 
 
+def build_variant(variant):
+    """Build one variant of the sample resume; return (exit code, html, stderr)."""
+    with tempfile.TemporaryDirectory() as d:
+        for f in ("resume.json",):
+            open(os.path.join(d, f), "w", encoding="utf-8").write(open(os.path.join(SAMPLE, f), encoding="utf-8").read())
+        json.dump({"V": variant}, open(os.path.join(d, "variants.json"), "w", encoding="utf-8"))
+        r = subprocess.run([sys.executable, SCRIPT, d, "--out", d, "--only", "V"], capture_output=True, text=True)
+        path = os.path.join(d, "V.html")
+        return r.returncode, open(path, encoding="utf-8").read() if os.path.exists(path) else "", r.stderr
+
+
+def skills_section(html):
+    return html[html.index("SKILLS"):]
+
+
+class Skills(unittest.TestCase):
+    def test_prepended_items_are_not_repeated_below(self):
+        code, html, err = build_variant({"skills_prepend": [{"label": "Lead", "items": "Calibration, zendesk"}]})
+        self.assertEqual(code, 0, err)
+        skills = skills_section(html)
+        self.assertEqual(skills.count("Calibration"), 1)
+        self.assertEqual(skills.count("Zendesk") + skills.count("zendesk"), 1)
+        self.assertIn("QA Auditing, Scorecards, Coaching Plans, Trend Reporting", skills)
+
+    def test_a_group_left_empty_is_dropped(self):
+        code, html, err = build_variant({"skills_prepend": [{"label": "Lead", "items":
+            "Zendesk, Google Sheets, Microsoft Excel (Pivot Tables), Salesforce Service Cloud"}]})
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("<b>Tools:</b>", html)
+
+    def test_base_resume_keeps_every_skill(self):
+        _, html, _ = build()
+        skills = skills_section(html)
+        self.assertIn("QA Auditing, Scorecards, Calibration, Coaching Plans, Trend Reporting", skills)
+        self.assertIn("Zendesk, Google Sheets", skills)
+
+
 class Layout(unittest.TestCase):
     def test_resume_has_no_tables(self):
         code, html, err = build()

@@ -7,7 +7,8 @@ Drive's HTML import gets three things wrong, and each one was seen on real resum
      right-aligned dates stop short of the right margin.
   3. Font: an import sometimes falls back to Arial instead of Roboto. Fixing that with a bare
      weightedFontFamily update silently turns every bold run to regular weight, so this
-     script sets the font one run at a time and writes each run's bold back explicitly.
+     script sets the font with each run's bold written back explicitly, merging neighboring
+     runs that get the same font and bold into one range.
 
 Usage:
   python docs_fixup.py <document.json> [--font Roboto] [--margin-x 43] [--margin-y 36] [--right-col 186]
@@ -89,10 +90,14 @@ def main():
         bold = ts.get("bold")
         if bold is None:
             bold = is_heading  # headings take bold from their named style; keep it
+        style = {"weightedFontFamily": {"fontFamily": a.font, "weight": fam.get("weight", 400)}, "bold": bold}
+        last = reqs[-1].get("updateTextStyle") if reqs else None
+        if last and last["textStyle"] == style and last["range"]["endIndex"] == start:
+            last["range"]["endIndex"] = end  # same font and bold right after: one range, a smaller batch
+            continue
         reqs.append({"updateTextStyle": {
             "range": {"startIndex": start, "endIndex": end, "tabId": tab_id},
-            "textStyle": {"weightedFontFamily": {"fontFamily": a.font, "weight": fam.get("weight", 400)}, "bold": bold},
-            "fields": "weightedFontFamily,bold"}})
+            "textStyle": style, "fields": "weightedFontFamily,bold"}})
 
     if not reqs:
         print("nothing to fix", file=sys.stderr)

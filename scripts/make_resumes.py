@@ -111,8 +111,21 @@ def apply_variant(base, v):
         raise VariantError(f"bullet_text names unknown bullet ids: {sorted(unknown)}")
     if "skills" in v:
         d["skills"] = v["skills"]
-    d["skills"] = v.get("skills_prepend", []) + d["skills"]
+    d["skills"] = dedupe_after(v.get("skills_prepend", []), d["skills"])
     return d
+
+
+def dedupe_after(lead, rest):
+    """The lead groups, then the rest without any item the lead already lists (any case).
+
+    A group left with no items is dropped."""
+    seen = {i.strip().lower() for g in lead for i in g["items"].split(",")}
+    out = list(lead)
+    for g in rest:
+        items = [i.strip() for i in g["items"].split(",") if i.strip().lower() not in seen]
+        if items:
+            out.append({**g, "items": ", ".join(items)})
+    return out
 
 
 def render(d):

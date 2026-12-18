@@ -2,6 +2,14 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.4.2 – 2026-12-18
+
+- **No repeated skills in a tailored resume.** When a variant adds a skills group at the top,
+  `make_resumes.py` removes those items from the groups below it and drops a group left empty.
+  Base resumes are unchanged.
+- **Smaller font fix-up batches.** `docs_fixup.py` merges neighboring text runs that get the same
+  font and bold into one request (90 requests became 75 on a real resume).
+
 ## 0.4.1 – 2026-12-18
 
 Fixes from the first unattended run.
