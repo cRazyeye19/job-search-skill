@@ -153,7 +153,7 @@ python <skill>/scripts/screen_leads.py \
 ```
 
 - The results link is the run's `output` link from `call-actor` or `get-actor-run` (signed; no
-  token needed). Without network access from the shell, save each run's items to a file
+  token needed). Without network access from the shell, save each board run's items to a file
   (`get-dataset-items`) and pass the file instead.
 - It drops: duplicates, postings over 30 days old, pay whose top is below the minimum (converted
   with the rate; Himalayas pay is never trusted, its period field is wrong), postings stated as

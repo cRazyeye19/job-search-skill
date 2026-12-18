@@ -26,10 +26,10 @@ You ask your agent to "find new jobs for Alex" (in Claude Code, `/joblin` also w
    against the resume, and logs the rest in the tracker with what fits and what's missing.
 4. **Shortlist.** It shortlists up to three of the strongest fresh matches. The rest stay in the
    tracker for you to pick from.
-5. **Tailor and check.** For each shortlisted job, it rewords and reorders the resume toward the
+5. **Tailor and check.** For each shortlisted lead, it rewords and reorders the resume toward the
    posting. A script and a second review then check every change against the original resume,
    and anything the resume doesn't support is taken back out.
-6. **Documents.** The agent creates the tailored resume and a "cover and answers" doc (cover
+6. **Documents.** The agent creates the tailored resume and a cover doc (cover
    message, screening answers, how to apply) and links both in the tracker.
 7. **Next time,** a status file tells the agent where you left off, and an interrupted run
    resumes without paying for the same search twice.
@@ -51,7 +51,7 @@ You ask your agent to "find new jobs for Alex" (in Claude Code, `/joblin` also w
 - **It never invents experience.** Resumes are rearranged and reworded from the person's real
   resume only, and every change is checked against it before a document is made. What only the
   person can answer (years with a tool, salary, start date) is highlighted as **[CONFIRM]** in the
-  cover-and-answers doc.
+  cover doc.
 - **Instructions hidden in job postings are ignored.** Some postings plant instructions aimed at
   AI tools. The skill reports them and never follows them.
 - **Personal data stays local.** Profiles live on your machine and are excluded from Git. Search
@@ -123,7 +123,7 @@ Each profile's `profile.md` holds its settings. New profiles start with these de
 | Exchange rate | today's rate | Converts foreign pay to the minimum pay's currency for screening |
 | Auto-shortlist per run | 3 | How many of the strongest fresh leads each run shortlists and writes documents for |
 | Budget | $5 a month, $1 maximum per search, $1 reserve | Apify spending limits |
-| Searches | Weekly | How often you plan to run it; the skill runs only when you ask |
+| Searches | Weekly | How often you plan to run it; the skill runs when you ask, or on a schedule you set up ([docs/scheduling.md](docs/scheduling.md)) |
 
 The board list is tuned for the Philippines (OnlineJobsPH is Philippines-only). For another
 country, change the boards and country code in the profile.
@@ -135,13 +135,17 @@ A profile is a folder in `profiles/<name>/`:
 | File | Holds |
 |---|---|
 | `profile.md` | Targets and settings |
-| `resume.json` | The resume as structured data. Every resume doc is built from it |
+| `resume.json` | The resume as structured data. Every resume is built from it |
 | `variants.json` | The changes for each tailored resume |
 | `state.md` | Tracker and document IDs, a log of searches with their cost, open items |
 | `run.json` | Where the current run is, so an interrupted run can resume |
 
-`profiles/` is listed in `.gitignore`, so profiles never reach GitHub. Back them up separately if
-you need to; the tracker and documents are safe in Google Drive either way.
+`profiles/` is listed in `.gitignore`, so profiles never reach joblin's repo. Back them up
+separately if you need to; the tracker and documents are safe in Google Drive either way.
+
+To run searches on a schedule in the cloud, `profiles/` can instead be a clone of a private repo
+of your own. Runs then pull it first and push after each phase. See
+[docs/scheduling.md](docs/scheduling.md), including what that means for the job seeker's privacy.
 
 ## Known limitations
 
@@ -170,6 +174,9 @@ you need to; the tracker and documents are safe in Google Drive either way.
 | [`references/tailoring.md`](references/tailoring.md) | Tailoring a resume to one posting |
 | [`references/review-variant.md`](references/review-variant.md) | Reviewing a tailored resume: keep, revert or gap for every change |
 | [`references/tools.md`](references/tools.md) | The operations the skill needs, what works without each one, and tool names per harness |
+| [`GLOSSARY.md`](GLOSSARY.md) | The words the skill and its docs use, defined once |
+| [`docs/adr/`](docs/adr/) | Short records of decisions that would otherwise look odd |
+| [`docs/scheduling.md`](docs/scheduling.md) | Setting up scheduled runs, in the cloud or on your computer |
 | [`tests/`](tests/) | Tests for the scripts: `python3 -m unittest discover -s tests` |
 | [`assets/profile-template/`](assets/profile-template/) | Blank files for a new profile |
 | [`examples/sample-profile/`](examples/sample-profile/) | A fictional profile for trying the skill |

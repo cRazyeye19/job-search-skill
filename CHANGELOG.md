@@ -2,6 +2,18 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.6.0 – 2026-12-18
+
+**Scheduled runs.** New `docs/scheduling.md` sets up runs on a schedule: a cloud scheduled task
+(runs with the computer off), a desktop app task, or cron.
+
+- The profiles folder can be a clone of a private git repo, or another folder the task prompt
+  names. When it is a git repo, a run pulls first, commits and pushes after each checkpoint, and
+  stops with a report when a push is rejected. Local profiles work as before.
+- `references/tools.md`, "Running unattended", now covers cloud runs.
+- New `GLOSSARY.md` and `docs/adr/` (five decision records). The skill's files now say cover doc,
+  tailored resume, shortlisted lead and board run where they used other words.
+
 ## 0.5.0 – 2026-12-18
 
 **Screening by script.** New `scripts/screen_leads.py` reads each board's results straight from

@@ -2,7 +2,7 @@
 
 A self-contained task, best run with fresh context: by a subagent where the harness has them
 (`tools.md`), otherwise inline after tailoring. The reviewer settles every question itself, so
-the resume doc that follows carries no [CONFIRM]. The ground rules in `SKILL.md` apply in full.
+the tailored resume that follows carries no [CONFIRM]. The ground rules in `SKILL.md` apply in full.
 
 **Inputs:** the full posting text, the profile's `resume.json`, and the one `variants.json`
 entry to review. The drafter's notes and reasoning stay out: judge the entry against the resume.

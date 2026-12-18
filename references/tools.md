@@ -74,10 +74,17 @@ With the claude.ai Google connectors and the Apify MCP server.
 
 ## Running unattended
 
-A scheduled run needs the profile folder, which stays on the machine that holds the skill. Run it
-from a scheduler on that machine (for example the desktop app's scheduled tasks or cron with the
-harness's non-interactive mode). A cloud-hosted scheduled task starts from a fresh copy of the
-repository, which has no `profiles/`, so it can't run a search. Background:
+A scheduled run has no one to answer questions, so it takes the default action (SKILL.md
+section 3), and its prompt names the profile and, when it isn't `profiles/`, the profiles folder.
+- **Cloud runs** (for example Claude Code cloud scheduled tasks) start from fresh copies of
+  GitHub repos, so the profiles folder is a private repo cloned beside the skill, and SKILL.md's
+  git rules (section 1 and Checkpoints) carry the run's work back. Google tools come from the account's connectors. Apify comes from a connector or from the
+  profiles repo's `.mcp.json`; when neither is there, say so in the report and do everything
+  else ("What still works").
+- **Local runs** (a desktop app's scheduled tasks, or cron with the harness's non-interactive
+  mode) use the profiles folder on that machine and run only while it is on.
+
+Setting one up is the operator's job: `docs/scheduling.md`. Background:
 `docs/research/skill-composition-and-autonomy.md`.
 
 ## Other harnesses

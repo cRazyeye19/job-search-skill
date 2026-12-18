@@ -3,7 +3,7 @@
 This file covers only what's specific to these documents. Tool names for each operation are in
 `tools.md`; if your harness has a general Google Workspace guide or skill, read it first.
 
-## Making a resume doc
+## Making a resume (base or tailored)
 
 1. Build the HTML: `python <skill>/scripts/make_resumes.py <profile_dir> --out <temporary folder> [--only NAME]`.
    It prints `<sha256>  <path>` per file (some harnesses upload a file by its hash and path).
@@ -21,7 +21,7 @@ This file covers only what's specific to these documents. Tool names for each op
    (the review settled every resume question). If you can't view a PDF, read the doc back as
    text and tell the user the layout wasn't checked.
 
-## Changing an existing resume doc
+## Changing an existing resume
 
 Edit it in place; never recreate it, because the tracker links to it. Use `replaceAllText` for a
 phrase that occurs once (its replacement takes the style of the first replaced character, so
@@ -30,7 +30,7 @@ position, guarded with `requiredRevisionId`. Then update `variants.json` (or `re
 match, so the next rebuild doesn't bring the old text back. Check with
 `make_resumes.py`: its text should match the doc's.
 
-## The cover-and-answers doc (one per shortlisted job)
+## The cover doc (one per shortlisted lead)
 
 Title: "Cover & answers – <First name> – <Company>". Create it from HTML the same way, with these
 sections in this order:
@@ -48,5 +48,5 @@ sections in this order:
 
 Link it in the Leads row's Cover Doc column. In the handover, tell the job seeker to download
 the resume as DOCX (File > Download) for application portals that take it, and as PDF
-otherwise. Keep the cover message out of the resume doc: a
+otherwise. Keep the cover message out of the tailored resume: a
 second tab in the resume would end up in the PDF the job seeker uploads.
