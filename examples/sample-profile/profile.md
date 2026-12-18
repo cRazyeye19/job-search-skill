@@ -18,7 +18,8 @@ Resume source: none; `resume.json` was written by hand for this sample
 |---|---|
 | Boards | Himalayas, Indeed, OnlineJobsPH, LinkedIn |
 | Search window | 14 days (30 after a gap of more than 14 days) |
-| Older strong matches | flagged up to 30 days, never shortlisted automatically |
+| Older strong matches | flagged up to 30 days, never shortlisted |
+| Auto-shortlist per run | 3 |
 | Stale lead | still New 30 days after posting |
 | Searches | weekly |
 | Apify account | yours, connected as the `apify` MCP server |

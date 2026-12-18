@@ -2,6 +2,28 @@
 
 Notable changes to this skill. Dates are when the change was committed.
 
+## 0.4.0 – 2026-12-18
+
+Runs without input after a profile is set up.
+
+- **Shortlisting is automatic.** Each run shortlists up to "Auto-shortlist per run" leads
+  (default 3): High, then Medium-High fits with a posting date inside the search window. Other
+  leads stay New. Add the setting to existing profiles' `profile.md`.
+- **Resume changes are checked instead of approved.** New `scripts/check_variant.py` rejects a
+  tailored resume that adds a number, a name, a skill word or a [CONFIRM] the original doesn't
+  have. A review (`references/review-variant.md`) then keeps, reverts or moves to the cover doc
+  every change. Tailoring itself moved to `references/tailoring.md`.
+- **[CONFIRM] appears only in the cover-and-answers doc**, for what only the job seeker knows.
+- **Interrupted runs resume.** Each profile keeps a `run.json` checkpoint; a resumed run reuses
+  the Apify results it already paid for and never creates a doc twice.
+- **A run with no request takes a default action** (search if 7+ days since the last search,
+  then tailor) instead of asking.
+- **Resume layout:** titles and dates are one plain line (`Title | 03/2022 - Present`) instead
+  of a two-cell table, since ATS vendors advise against tables. A role's dates must have a start
+  and an end, or the build stops. Existing docs keep their old layout until rebuilt.
+- Handover suggests downloading the resume as DOCX for portals that take it.
+- New `tests/` for the scripts.
+
 ## 0.3.0 – 2026-12-18
 
 Renamed from job-search to **joblin**.

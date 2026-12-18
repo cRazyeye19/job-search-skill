@@ -21,7 +21,7 @@ in the Sheets UI, so check that dates and links landed as dates and links.
 | J | Schedule (<local> time) | the hours converted to the job seeker's time zone |
 | K | Shift | Day / Night / Mixed / Unknown (dropdown, colored) |
 | L | Fit | High / Medium-High / Medium / Low (dropdown) |
-| M | Why it fits | the posting's asks that the resume matches, in the posting's words |
+| M | Why it fits | the posting's asks that the resume matches, in the posting's words; starts with "Auto-shortlisted: <fit>, posted <date>." when the run shortlisted it |
 | N | Gaps / Watch-outs | missing requirements, red flags, application instructions, "⚠ Older than 14 days – confirm it's still open" |
 | O | Resume Doc | `=HYPERLINK("<doc url>","Resume – <Company>")` |
 | P | Lead Status | New / Shortlisted / Applied / Skipped / Closed (dropdown) |

@@ -5,8 +5,8 @@
 An [Agent Skill](https://agentskills.io) that runs a repeatable job search from a resume. Each
 week it scrapes fresh postings from Himalayas, Indeed, OnlineJobsPH and LinkedIn through Apify,
 within a fixed spending cap. It scores the matches against the resume and logs them in a Google
-Sheets tracker, then writes a tailored resume and cover message in Google Docs for each job you
-shortlist.
+Sheets tracker, shortlists the best matches, and writes a tailored resume and cover message in
+Google Docs for each one. After a profile is set up, a run needs no input.
 
 It never applies or sends anything: you decide what to apply for and submit every application
 yourself. It works with any agent that supports the Agent Skills format, and suits anyone running
@@ -18,17 +18,21 @@ You ask your agent to "find new jobs for Alex" (in Claude Code, `/joblin` also w
 
 1. **Pick a profile.** Each person you search for has a profile: their resume, targets and
    settings. A new profile starts with one round of questions (roles, work setup, minimum pay,
-   shift, deal-breakers) and a check that the resume was read correctly.
+   shift, deal-breakers) and a check that the resume was read correctly. This setup is the only
+   time the agent asks you anything.
 2. **Search.** The agent builds up to four search terms from the target roles, checks the Apify
    balance, and scrapes four job boards within a fixed spending cap.
 3. **Screen and log.** It drops duplicates, stale postings and deal-breakers, scores each match
    against the resume, and logs the rest in the tracker with what fits and what's missing.
-4. **You pick the shortlist.** This is the first of two places the agent stops for you.
-5. **You approve the resume changes.** For each shortlisted job, the agent shows the proposed
-   headline, summary and bullet order. This is the second stop.
+4. **Shortlist.** It shortlists up to three of the strongest fresh matches. The rest stay in the
+   tracker for you to pick from.
+5. **Tailor and check.** For each shortlisted job, it rewords and reorders the resume toward the
+   posting. A script and a second review then check every change against the original resume,
+   and anything the resume doesn't support is taken back out.
 6. **Documents.** The agent creates the tailored resume and a "cover and answers" doc (cover
    message, screening answers, how to apply) and links both in the tracker.
-7. **Next time,** a status file tells the agent where you left off.
+7. **Next time,** a status file tells the agent where you left off, and an interrupted run
+   resumes without paying for the same search twice.
 
 ### Example tracker rows
 
@@ -45,7 +49,9 @@ You ask your agent to "find new jobs for Alex" (in Claude Code, `/joblin` also w
 - **It never applies, sends or messages anything.** It prepares documents; the job seeker
   reviews and submits everything from their own accounts.
 - **It never invents experience.** Resumes are rearranged and reworded from the person's real
-  resume only. Anything uncertain is highlighted as **[CONFIRM]** for the person to settle.
+  resume only, and every change is checked against it before a document is made. What only the
+  person can answer (years with a tool, salary, start date) is highlighted as **[CONFIRM]** in the
+  cover-and-answers doc.
 - **Instructions hidden in job postings are ignored.** Some postings plant instructions aimed at
   AI tools. The skill reports them and never follows them.
 - **Personal data stays local.** Profiles live on your machine and are excluded from Git. Search
@@ -112,6 +118,7 @@ Each profile's `profile.md` holds its settings. New profiles start with these de
 | Search window | 14 days | Postings older than this are skipped (30 days after a gap between searches) |
 | Older strong matches | Up to 30 days | Logged with a warning, never recommended for the shortlist |
 | Stale lead | 30 days | Leads still marked New after this are flagged as probably closed |
+| Auto-shortlist per run | 3 | How many of the strongest fresh leads each run shortlists and writes documents for |
 | Budget | $5 a month, $1 maximum per search, $1 reserve | Apify spending limits |
 | Searches | Weekly | How often you plan to run it; the skill runs only when you ask |
 
@@ -128,6 +135,7 @@ A profile is a folder in `profiles/<name>/`:
 | `resume.json` | The resume as structured data. Every resume doc is built from it |
 | `variants.json` | The changes for each tailored resume |
 | `state.md` | Tracker and document IDs, a log of searches with their cost, open items |
+| `run.json` | Where the current run is, so an interrupted run can resume |
 
 `profiles/` is listed in `.gitignore`, so profiles never reach GitHub. Back them up separately if
 you need to; the tracker and documents are safe in Google Drive either way.
@@ -139,8 +147,8 @@ you need to; the tracker and documents are safe in Google Drive either way.
 - **LinkedIn's** remote filter doesn't work through the scraper, so the agent reads each description
   for the work setup. Its date filter offers only "past month," so results are filtered to 14 days
   afterward.
-- **Google Docs** import gets margins, table widths and sometimes fonts wrong. A bundled script
-  fixes all three after each import.
+- **Google Docs** import gets margins and sometimes fonts wrong. A bundled script fixes both after
+  each import.
 - **Scraping may break job boards' terms of service.** You accept that risk by using the skill.
   It never automates applying or messaging.
 
@@ -150,11 +158,15 @@ you need to; the tracker and documents are safe in Google Drive either way.
 |---|---|
 | [`SKILL.md`](SKILL.md) | The procedure the agent follows |
 | [`scripts/make_resumes.py`](scripts/make_resumes.py) | Renders `resume.json` and `variants.json` into HTML for Google Docs import |
-| [`scripts/docs_fixup.py`](scripts/docs_fixup.py) | Builds the Google Docs update that fixes margins, table widths and fonts after import |
+| [`scripts/check_variant.py`](scripts/check_variant.py) | Checks each tailored resume against the original before any document is made |
+| [`scripts/docs_fixup.py`](scripts/docs_fixup.py) | Builds the Google Docs update that fixes margins and fonts after import |
 | [`references/apify-boards.md`](references/apify-boards.md) | Tested scraper settings, prices, caps and date filters |
 | [`references/tracker.md`](references/tracker.md) | The tracker's columns, views, and how to change it safely |
 | [`references/google-docs.md`](references/google-docs.md) | Creating, fixing, checking and editing the documents |
+| [`references/tailoring.md`](references/tailoring.md) | Tailoring a resume to one posting |
+| [`references/review-variant.md`](references/review-variant.md) | Reviewing a tailored resume: keep, revert or gap for every change |
 | [`references/tools.md`](references/tools.md) | The operations the skill needs, what works without each one, and tool names per harness |
+| [`tests/`](tests/) | Tests for the scripts: `python3 -m unittest discover -s tests` |
 | [`assets/profile-template/`](assets/profile-template/) | Blank files for a new profile |
 | [`examples/sample-profile/`](examples/sample-profile/) | A fictional profile for trying the skill |
 

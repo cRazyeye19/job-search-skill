@@ -4,7 +4,7 @@
 Uploading an HTML file to Google Drive with conversion to a Google Doc (Drive API files.create,
 target type application/vnd.google-apps.document) turns it into a native, editable doc.
 After creating a doc, run docs_fixup.py on its Docs API documents.get JSON: the import ignores
-page margins and scales table widths, so those are fixed through the Docs API.
+page margins, so those are fixed through the Docs API.
 
 Usage:
   python make_resumes.py <profile_dir> [--out DIR] [--only NAME ...]
@@ -35,11 +35,9 @@ variants.json shape: {"<Company>": {
 }}
 Never put a claim in a variant that the base resume doesn't support; mark doubtful ones [CONFIRM].
 """
-import argparse, copy, hashlib, html, json, os, sys, tempfile
+import argparse, copy, hashlib, html, json, os, re, sys, tempfile
 
 FONT = "font-family:Roboto,Arial,sans-serif;"
-# Content width on US Letter with the margins docs_fixup.py sets (612pt - 2*43pt).
-CONTENT_PT, RIGHT_COL_PT = 526, 186
 
 
 def rich(s):
@@ -57,23 +55,36 @@ def section(title):
             f'margin-top:14pt;margin-bottom:4pt">{html.escape(title)}</h2>')
 
 
-def two_col(left, right, bold=True, size="11pt"):
-    """Left text with right-aligned text on one line, as a borderless 2-cell table."""
-    lw = CONTENT_PT - RIGHT_COL_PT
-    wrap = (lambda s: f"<b>{rich(s)}</b>") if bold else rich
-    td = f"{FONT}border:none;padding:0;font-size:{size}"
-    return (f'<table style="width:{CONTENT_PT}pt;border-collapse:collapse;border:none"><tr>'
-            f'<td width="{lw}" style="{td};width:{lw}pt">{wrap(left)}</td>'
-            f'<td width="{RIGHT_COL_PT}" style="{td};width:{RIGHT_COL_PT}pt;text-align:right">{wrap(right)}</td>'
-            f'</tr></table>')
+def title_line(left, right, bold=True, size="11pt"):
+    """One plain line, "left | right": ATS parsers read it in order, unlike a table."""
+    left = f"<b>{rich(left)}</b>" if bold else rich(left)
+    return p(f"{left} | {rich(right)}", f"font-size:{size};margin:0")
+
+
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+DATE = rf"(?:\d{{1,2}}/\d{{4}}|{MONTH} \d{{4}})"
+DATE_RANGE = re.compile(rf"^{DATE}\s*[-–—]\s*(?:{DATE}|present)$", re.IGNORECASE)
+
+
+def check_dates(d):
+    """Stop the build when a role's dates lack a start or an end (parsers need both)."""
+    bad = [f"'{r['title']}': '{r['dates']}'" for e in d["employers"] for r in e["roles"]
+           if not DATE_RANGE.match(r["dates"].strip())]
+    if bad:
+        sys.exit("Role dates need a start and an end on one line, like '03/2022 - Present' or "
+                 "'Mar 2022 – Dec 2024'. Fix resume.json: " + "; ".join(bad))
 
 
 def education(d):
     out = [section("EDUCATION")]
     for e in d["education"]:
         out.append(p(f"<b>{rich(e['school'])}</b>", "margin:0;font-size:11pt"))
-        out.append(two_col(e["degree"], e["right"], bold=False, size="10pt"))
+        out.append(title_line(e["degree"], e["right"], bold=False, size="10pt"))
     return "".join(out)
+
+
+class VariantError(ValueError):
+    """A variant that can't be applied to the base resume."""
 
 
 def apply_variant(base, v):
@@ -92,12 +103,12 @@ def apply_variant(base, v):
                 by_id = {b["id"]: b for b in bullets}
                 ids = order[role["title"]]
                 if sorted(ids) != sorted(by_id):
-                    sys.exit(f"bullet_order for '{role['title']}' must list exactly: {sorted(by_id)}")
+                    raise VariantError(f"bullet_order for '{role['title']}' must list exactly: {sorted(by_id)}")
                 bullets = [by_id[i] for i in ids]
             role["bullets"] = bullets
     unknown = set(texts) - seen
     if unknown:
-        sys.exit(f"bullet_text names unknown bullet ids: {sorted(unknown)}")
+        raise VariantError(f"bullet_text names unknown bullet ids: {sorted(unknown)}")
     if "skills" in v:
         d["skills"] = v["skills"]
     d["skills"] = v.get("skills_prepend", []) + d["skills"]
@@ -116,7 +127,7 @@ def render(d):
     for emp in d["employers"]:
         h.append(p(f"<b>{rich(emp['name'])}</b>", "font-size:11pt;margin:0"))
         for role in emp["roles"]:
-            h.append(two_col(role["title"], role["dates"]))
+            h.append(title_line(role["title"], role["dates"]))
             h.append('<ul style="margin-top:2pt">' + "".join(
                 f'<li style="{FONT}font-size:10pt">{rich(b["text"])}</li>' for b in role["bullets"]) + "</ul>")
     h.append(section("SKILLS"))
@@ -138,9 +149,13 @@ def main():
     base = json.load(open(os.path.join(a.profile_dir, "resume.json"), encoding="utf-8"))
     vpath = os.path.join(a.profile_dir, "variants.json")
     variants = json.load(open(vpath, encoding="utf-8")) if os.path.exists(vpath) else {}
+    check_dates(base)
     out = a.out or tempfile.mkdtemp(prefix="resumes-")
     os.makedirs(out, exist_ok=True)
-    docs = {"BASE": base} | {n: apply_variant(base, v) for n, v in variants.items()}
+    try:
+        docs = {"BASE": base} | {n: apply_variant(base, v) for n, v in variants.items()}
+    except VariantError as e:
+        sys.exit(str(e))
     for name, d in docs.items():
         if a.only and name not in a.only:
             continue

@@ -9,6 +9,7 @@ harness loads tools on demand, load them before the first step that needs them.
 - Capabilities
 - What still works when something is missing
 - Harness notes: Claude Code
+- Running unattended
 - Other harnesses
 
 ## Capabilities
@@ -24,7 +25,7 @@ harness loads tools on demand, load them before the first step that needs them.
 | Run a scraper and read its results | Apify MCP server tools `call-actor`, `get-actor-run`, `get-dataset-items`, `fetch-actor-details`; or the Apify REST API with the account token | Searching job boards |
 | Read the Apify balance | `GET https://api.apify.com/v2/users/me/limits` (the Apify MCP server can serve it as a resource) | The budget check before each search |
 | Run Python 3.9+ | a shell | The two bundled scripts |
-| Ask the user and wait | the harness's normal chat turn | The two stops: shortlist, resume changes |
+| Ask the user and wait | the harness's normal chat turn | Setting up a new profile, and choosing a profile when several exist and none was named |
 
 The Apify MCP server (https://mcp.apify.com, or the `@apify/actors-mcp-server` package) is the
 same in every harness, so its tool names above are stable.
@@ -36,7 +37,7 @@ same in every harness, so its tool names above are stable.
 - **No Sheets access:** no tracker. Report leads in the chat and record them in `state.md`.
 - **No Docs `documents.get` / `batchUpdate`** (Drive only): resumes can still be created from HTML,
   but the fix-up can't run. Tell the user to set the margins to 0.6 inches left and right and
-  0.5 inches top and bottom (File > Page setup), and to widen the title/date tables by hand.
+  0.5 inches top and bottom (File > Page setup).
 - **No shell:** the scripts can't run. Build the HTML by following `scripts/make_resumes.py`'s
   layout, and the fix-up requests by following `scripts/docs_fixup.py`. This is slower and more
   error-prone; prefer a harness with a shell.
@@ -63,6 +64,19 @@ With the claude.ai Google connectors and the Apify MCP server.
 - The Read tool can open an exported PDF and shows the rendered page.
 - If the `anthropic-skills:google-workspace` skill is available, read it before the first Google
   write of a session: it covers general Docs and Sheets API pitfalls this skill doesn't repeat.
+- Tailoring and review run best as subagents (the Agent tool), one after the other, each given
+  its reference file (`tailoring.md`, `review-variant.md`) and the inputs it lists. The reviewer
+  gets the posting, `resume.json` and the variant, never the tailoring agent's reasoning: a fresh
+  reader catches stretches the writer talked itself into. In a harness without subagents, run
+  both inline; the script check still gates every resume, but the review is weaker there.
+
+## Running unattended
+
+A scheduled run needs the profile folder, which stays on the machine that holds the skill. Run it
+from a scheduler on that machine (for example the desktop app's scheduled tasks or cron with the
+harness's non-interactive mode). A cloud-hosted scheduled task starts from a fresh copy of the
+repository, which has no `profiles/`, so it can't run a search. Background:
+`docs/research/skill-composition-and-autonomy.md`.
 
 ## Other harnesses
 
